@@ -50,8 +50,13 @@ def main():
     human = X
     if vs_bot and input("Играть за нолики? [y/N] ").strip().lower() == "y":
         human = O
+    score = {X: 0, O: 0, None: 0}
     try:
-        play(vs_bot=vs_bot, human=human, easy=easy)
+        while True:
+            score[play(vs_bot=vs_bot, human=human, easy=easy)] += 1
+            print(f"Счёт: X {score[X]} - O {score[O]}, ничьих {score[None]}")
+            if input("Ещё партию? [Y/n] ").strip().lower() == "n":
+                break
     except (KeyboardInterrupt, EOFError):
         print("\nПока!")
 
