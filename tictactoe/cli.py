@@ -1,5 +1,5 @@
 from .board import X
-from .bot import best_move
+from .bot import best_move, random_move
 from .game import Game
 
 
@@ -18,13 +18,16 @@ def ask_move(game):
         return pos
 
 
-def play(vs_bot=True, human=X):
+def play(vs_bot=True, human=X, easy=False):
     game = Game()
     while not game.over:
         print(game.board)
         print()
         if vs_bot and game.turn != human:
-            pos = best_move(game.board, game.turn)
+            if easy:
+                pos = random_move(game.board)
+            else:
+                pos = best_move(game.board, game.turn)
             print(f"Компьютер ходит: {pos + 1}")
         else:
             pos = ask_move(game)
