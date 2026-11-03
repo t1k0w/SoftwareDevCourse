@@ -1,0 +1,51 @@
+import pytest
+
+from tictactoe.board import Board, EMPTY, X, O, other
+
+
+def test_new_board_is_empty():
+    board = Board()
+    assert board.cells == [EMPTY] * 9
+    assert board.free_cells() == list(range(9))
+
+
+def test_place_mark():
+    board = Board()
+    board.place(4, X)
+    assert board.cells[4] == X
+    assert not board.is_free(4)
+
+
+def test_place_on_taken_cell():
+    board = Board()
+    board.place(0, X)
+    with pytest.raises(ValueError):
+        board.place(0, O)
+
+
+def test_place_out_of_range():
+    with pytest.raises(ValueError):
+        Board().place(9, X)
+
+
+@pytest.mark.parametrize("line", [(0, 1, 2), (2, 5, 8), (0, 4, 8), (2, 4, 6)])
+def test_winner(line):
+    board = Board()
+    for pos in line:
+        board.place(pos, O)
+    assert board.winner() == O
+    assert board.is_over()
+
+
+def test_draw():
+    board = Board([X, O, X,
+                   X, O, O,
+                   O, X, X])
+    assert board.winner() is None
+    assert board.is_full()
+    assert board.is_over()
+
+
+def test_other():
+    assert other(X) == O
+    assert other(O) == X
