@@ -36,7 +36,8 @@ def play(vs_bot=True, human=X, easy=False):
     print(game.board)
     print("Игра окончена.")
     if game.winner:
-        print(f"Победил игрок {game.winner}!")
+        name = "крестики" if game.winner == X else "нолики"
+        print(f"Победили {name}!")
     else:
         print("Ничья!")
     return game.winner
