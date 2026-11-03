@@ -50,7 +50,10 @@ def main():
     human = X
     if vs_bot and input("Играть за нолики? [y/N] ").strip().lower() == "y":
         human = O
-    play(vs_bot=vs_bot, human=human, easy=easy)
+    try:
+        play(vs_bot=vs_bot, human=human, easy=easy)
+    except (KeyboardInterrupt, EOFError):
+        print("\nПока!")
 
 
 if __name__ == "__main__":
