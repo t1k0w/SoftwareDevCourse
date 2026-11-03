@@ -35,8 +35,9 @@ class Board:
 
     def winner(self):
         for a, b, c in WIN_LINES:
-            if self.cells[a] != EMPTY and self.cells[a] == self.cells[b] == self.cells[c]:
-                return self.cells[a]
+            mark = self.cells[a]
+            if mark != EMPTY and mark == self.cells[b] == self.cells[c]:
+                return mark
         return None
 
     def is_full(self):
