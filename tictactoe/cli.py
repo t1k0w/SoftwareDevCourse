@@ -5,7 +5,9 @@ from .game import Game
 
 def ask_move(game):
     while True:
-        raw = input(f"Ход {game.turn}, выберите клетку (1-9): ").strip()
+        raw = input(f"Ход {game.turn}, выберите клетку (1-9, q - выход): ").strip()
+        if raw.lower() == "q":
+            raise SystemExit("Игра прервана")
         if not raw.isdigit() or not 1 <= int(raw) <= 9:
             print("Нужно число от 1 до 9")
             continue
