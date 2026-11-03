@@ -21,3 +21,9 @@ def test_win_ends_game():
     assert game.winner == X
     with pytest.raises(RuntimeError):
         game.move(8)
+
+def test_moves_counter():
+    game = Game()
+    game.move(0)
+    game.move(1)
+    assert game.moves == 2
