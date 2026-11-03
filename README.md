@@ -14,3 +14,9 @@ python3 -m tictactoe
 pip install .
 tictactoe
 ```
+
+## Тесты
+
+```bash
+python3 -m pytest
+```
