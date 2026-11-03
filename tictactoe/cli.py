@@ -45,7 +45,9 @@ def play(vs_bot=True, human=X, easy=False):
 
 def main():
     answer = input("Играть против компьютера? [Y/n] ").strip().lower()
-    play(vs_bot=answer != "n")
+    vs_bot = answer != "n"
+    easy = vs_bot and input("Лёгкий уровень? [y/N] ").strip().lower() == "y"
+    play(vs_bot=vs_bot, easy=easy)
 
 
 if __name__ == "__main__":
