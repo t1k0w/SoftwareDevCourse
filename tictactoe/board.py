@@ -46,7 +46,5 @@ class Board:
         return self.winner() is not None or self.is_full()
 
     def __str__(self):
-        rows = []
-        for r in range(3):
-            rows.append(" " + " | ".join(self.cells[r * 3:r * 3 + 3]))
+        rows = [" " + " | ".join(self.cells[r * 3:r * 3 + 3]) for r in range(3)]
         return "\n---+---+---\n".join(rows)
