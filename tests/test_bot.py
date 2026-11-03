@@ -32,3 +32,9 @@ def test_bot_vs_bot_is_draw():
         board.place(best_move(board, turn), turn)
         turn = X if turn == O else O
     assert board.winner() is None
+
+def test_bot_prefers_quick_win():
+    board = Board([X, X, E,
+                   O, O, E,
+                   E, E, E])
+    assert best_move(board, O) == 5
