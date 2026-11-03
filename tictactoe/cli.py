@@ -1,4 +1,4 @@
-from .board import X
+from .board import O, X
 from .bot import best_move, random_move
 from .game import Game
 
@@ -45,7 +45,11 @@ def play(vs_bot=True, human=X, easy=False):
 
 def main():
     answer = input("Играть против компьютера? [Y/n] ").strip().lower()
-    play(vs_bot=answer != "n")
+    vs_bot = answer != "n"
+    human = X
+    if vs_bot and input("Играть за нолики? [y/N] ").strip().lower() == "y":
+        human = O
+    play(vs_bot=vs_bot, human=human)
 
 
 if __name__ == "__main__":
