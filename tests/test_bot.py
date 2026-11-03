@@ -35,3 +35,9 @@ def test_bot_vs_bot_is_draw():
 
 def test_bot_opens_with_center():
     assert best_move(Board(), X) == 4
+
+def test_bot_prefers_quick_win():
+    board = Board([X, X, E,
+                   O, O, E,
+                   E, E, E])
+    assert best_move(board, O) == 5
