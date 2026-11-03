@@ -25,7 +25,7 @@ def play(vs_bot=True, human=X):
         print()
         if vs_bot and game.turn != human:
             pos = best_move(game.board, game.turn)
-            print(f"Компьютер ходит: {pos + 1}")
+            print(f"Компьютер ставит {game.turn} в клетку {pos + 1}")
         else:
             pos = ask_move(game)
         game.move(pos)
