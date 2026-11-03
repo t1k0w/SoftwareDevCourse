@@ -49,3 +49,8 @@ def test_draw():
 def test_other():
     assert other(X) == O
     assert other(O) == X
+
+def test_str_shows_cell_numbers():
+    board = Board()
+    board.place(0, X)
+    assert str(board).splitlines()[0] == " X | 2 | 3"
