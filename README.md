@@ -7,3 +7,9 @@
 ```bash
 python3 -m tictactoe
 ```
+
+## Тесты
+
+```bash
+python3 -m pytest
+```
