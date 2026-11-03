@@ -21,3 +21,12 @@ def test_win_ends_game():
     assert game.winner == X
     with pytest.raises(RuntimeError):
         game.move(8)
+
+def test_undo():
+    game = Game()
+    game.move(4)
+    game.move(0)
+    game.undo()
+    assert game.board.is_free(0)
+    assert game.turn == O
+    assert game.history == [4]
