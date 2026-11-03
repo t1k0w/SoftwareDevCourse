@@ -24,6 +24,8 @@ def minimax(board, turn, me):
 
 
 def best_move(board, mark):
+    if len(board.free_cells()) == 9:
+        return 4  # на пустом поле центр всегда хороший ход
     best_pos, best_score = None, -2
     for pos in board.free_cells():
         child = board.copy()

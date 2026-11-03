@@ -32,3 +32,6 @@ def test_bot_vs_bot_is_draw():
         board.place(best_move(board, turn), turn)
         turn = X if turn == O else O
     assert board.winner() is None
+
+def test_bot_opens_with_center():
+    assert best_move(Board(), X) == 4
