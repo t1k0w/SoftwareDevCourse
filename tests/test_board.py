@@ -60,3 +60,9 @@ def test_free_cells_after_moves():
     board.place(0, X)
     board.place(8, O)
     assert board.free_cells() == [1, 2, 3, 4, 5, 6, 7]
+
+def test_copy_is_independent():
+    board = Board()
+    clone = board.copy()
+    clone.place(0, X)
+    assert board.is_free(0)
