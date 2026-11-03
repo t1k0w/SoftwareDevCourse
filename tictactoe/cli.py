@@ -34,8 +34,9 @@ def play(vs_bot=True, human=X, easy=False):
         game.move(pos)
 
     print(game.board)
+    print("Игра окончена.")
     if game.winner:
-        print(f"Победил {game.winner}!")
+        print(f"Победил игрок {game.winner}!")
     else:
         print("Ничья!")
     return game.winner
