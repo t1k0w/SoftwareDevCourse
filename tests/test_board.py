@@ -54,3 +54,9 @@ def test_str_shows_cell_numbers():
     board = Board()
     board.place(0, X)
     assert str(board).splitlines()[0] == " X | 2 | 3"
+
+def test_copy_is_independent():
+    board = Board()
+    clone = board.copy()
+    clone.place(0, X)
+    assert board.is_free(0)
