@@ -66,3 +66,10 @@ def test_copy_is_independent():
     clone = board.copy()
     clone.place(0, X)
     assert board.is_free(0)
+
+def test_winning_line():
+    board = Board()
+    for pos in (2, 4, 6):
+        board.place(pos, X)
+    assert board.winning_line() == (2, 4, 6)
+    assert Board().winning_line() is None

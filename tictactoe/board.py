@@ -33,11 +33,16 @@ class Board:
             raise ValueError("клетка уже занята")
         self.cells[pos] = mark
 
-    def winner(self):
-        for a, b, c in WIN_LINES:
+    def winning_line(self):
+        for line in WIN_LINES:
+            a, b, c = line
             if self.cells[a] != EMPTY and self.cells[a] == self.cells[b] == self.cells[c]:
-                return self.cells[a]
+                return line
         return None
+
+    def winner(self):
+        line = self.winning_line()
+        return self.cells[line[0]] if line else None
 
     def is_full(self):
         return EMPTY not in self.cells
