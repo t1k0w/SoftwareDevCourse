@@ -50,10 +50,12 @@ def test_other():
     assert other(X) == O
     assert other(O) == X
 
+
 def test_str_shows_cell_numbers():
     board = Board()
     board.place(0, X)
     assert str(board).splitlines()[0] == " X | 2 | 3"
+
 
 def test_free_cells_after_moves():
     board = Board()
@@ -61,11 +63,13 @@ def test_free_cells_after_moves():
     board.place(8, O)
     assert board.free_cells() == [1, 2, 3, 4, 5, 6, 7]
 
+
 def test_copy_is_independent():
     board = Board()
     clone = board.copy()
     clone.place(0, X)
     assert board.is_free(0)
+
 
 def test_winning_line():
     board = Board()
