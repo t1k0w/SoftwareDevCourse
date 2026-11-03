@@ -1,0 +1,45 @@
+from .board import X
+from .bot import best_move
+from .game import Game
+
+
+def ask_move(game):
+    while True:
+        raw = input(f"Ход {game.turn}, выберите клетку (1-9): ").strip()
+        if not raw.isdigit() or not 1 <= int(raw) <= 9:
+            print("Нужно число от 1 до 9")
+            continue
+        pos = int(raw) - 1
+        if not game.board.is_free(pos):
+            print("Эта клетка уже занята")
+            continue
+        return pos
+
+
+def play(vs_bot=True, human=X):
+    game = Game()
+    while not game.over:
+        print(game.board)
+        print()
+        if vs_bot and game.turn != human:
+            pos = best_move(game.board, game.turn)
+            print(f"Компьютер ходит: {pos + 1}")
+        else:
+            pos = ask_move(game)
+        game.move(pos)
+
+    print(game.board)
+    if game.winner:
+        print(f"Победил {game.winner}!")
+    else:
+        print("Ничья!")
+    return game.winner
+
+
+def main():
+    answer = input("Играть против компьютера? [Y/n] ").strip().lower()
+    play(vs_bot=answer != "n")
+
+
+if __name__ == "__main__":
+    main()
