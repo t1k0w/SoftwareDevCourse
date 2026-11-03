@@ -7,3 +7,10 @@
 ```bash
 python3 -m tictactoe
 ```
+
+## Установка
+
+```bash
+pip install .
+tictactoe
+```
