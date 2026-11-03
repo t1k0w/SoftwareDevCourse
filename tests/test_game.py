@@ -27,3 +27,12 @@ def test_moves_counter():
     game.move(0)
     game.move(1)
     assert game.moves == 2
+
+def test_undo():
+    game = Game()
+    game.move(4)
+    game.move(0)
+    game.undo()
+    assert game.board.is_free(0)
+    assert game.turn == O
+    assert game.history == [4]
