@@ -124,8 +124,8 @@ def show_stats(conn):
     if average is not None:
         print(f"Средняя длительность партии: {format_duration(average)}")
     print("Последние партии:")
-    for played_at, mode, winner, moves, duration_ms in recent_games(conn):
-        outcome = f"победа {winner}" if winner else "ничья"
+    for played_at, mode, outcome, moves, duration_ms in recent_games(conn):
+        outcome = "ничья" if outcome == "draw" else f"победа {outcome}"
         print(f"  {played_at}  {mode:<8}  {outcome:<9}  ходов: {moves}  "
               f"время: {format_duration(duration_ms)}")
 
