@@ -29,7 +29,7 @@ def test_recent_games_newest_first(conn):
     save_game(conn, "pvp", "X", 5, 15000, played_at="2026-12-07T10:00:00+00:00")
     save_game(conn, "bot_easy", None, 9, 30000, played_at="2026-12-07T11:00:00+00:00")
     assert recent_games(conn) == [
-        ("2026-12-07T11:00:00+00:00", "bot_easy", None, 9, 30000),
+        ("2026-12-07T11:00:00+00:00", "bot_easy", "draw", 9, 30000),
         ("2026-12-07T10:00:00+00:00", "pvp", "X", 5, 15000),
     ]
 
@@ -51,3 +51,10 @@ def test_games_without_duration_are_skipped_in_average(conn):
     save_game(conn, "pvp", "X", 5)
     save_game(conn, "pvp", "X", 5, 4000)
     assert average_duration_ms(conn) == 4000
+
+
+def test_both_result_columns_are_written(conn):
+    save_game(conn, "pvp", "O", 6)
+    save_game(conn, "pvp", None, 9)
+    rows = conn.execute("SELECT winner, result FROM games ORDER BY id").fetchall()
+    assert rows == [("O", "O"), (None, "draw")]

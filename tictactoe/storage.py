@@ -20,12 +20,19 @@ def utc_now():
 
 # Колонки во всех запросах перечислены явно, без SELECT *. Если в таблицу
 # добавят новые колонки, эти запросы продолжат работать как раньше.
+#
+# Результат партии пишется в две колонки: result (X, O, draw) и winner
+# (X, O, NULL при ничьей). winner нужен, пока может работать версия 0.3.0,
+# см. миграцию 003. Читаем result, а если его нет (строку записала 0.3.0),
+# берём winner.
+OUTCOME = "COALESCE(result, winner, 'draw')"
 
 def save_game(conn, mode, winner, moves, duration_ms=None, played_at=None):
     """Сохраняет законченную партию. winner - X, O или None при ничьей."""
     conn.execute(
-        "INSERT INTO games (played_at, mode, winner, moves, duration_ms) VALUES (?, ?, ?, ?, ?)",
-        (played_at or utc_now(), mode, winner, moves, duration_ms),
+        "INSERT INTO games (played_at, mode, winner, result, moves, duration_ms)"
+        " VALUES (?, ?, ?, ?, ?, ?)",
+        (played_at or utc_now(), mode, winner, winner or "draw", moves, duration_ms),
     )
 
 
@@ -33,7 +40,7 @@ def stats(conn):
     """Сколько партий выиграли X, O и сколько закончились вничью."""
     totals = {"X": 0, "O": 0, "draw": 0}
     rows = conn.execute(
-        "SELECT COALESCE(winner, 'draw') AS outcome, COUNT(*) FROM games GROUP BY outcome"
+        f"SELECT {OUTCOME} AS outcome, COUNT(*) FROM games GROUP BY outcome"
     )
     for outcome, count in rows:
         totals[outcome] = count
@@ -51,8 +58,12 @@ def average_duration_ms(conn):
 
 
 def recent_games(conn, limit=10):
-    """Последние партии, новые сначала: (played_at, mode, winner, moves, duration_ms)."""
+    """Последние партии, новые сначала: (played_at, mode, outcome, moves, duration_ms).
+
+    outcome - X, O или draw.
+    """
     return conn.execute(
-        "SELECT played_at, mode, winner, moves, duration_ms FROM games ORDER BY id DESC LIMIT ?",
+        f"SELECT played_at, mode, {OUTCOME}, moves, duration_ms"
+        " FROM games ORDER BY id DESC LIMIT ?",
         (limit,),
     ).fetchall()
