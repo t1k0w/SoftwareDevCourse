@@ -55,7 +55,7 @@ TICTACTOE_LOG_LEVEL: допустимые значения DEBUG, INFO, WARNING,
 Каждое событие записывается в `tictactoe.log` одной строкой JSON:
 
 ```json
-{"ts": "2026-12-07T18:41:18.417Z", "level": "info", "service": "tictactoe", "version": "0.2.0", "event": "game_finished", "game_id": "4f0c1a9b2d3e", "winner": "X", "moves": 7, "duration_ms": 18250}
+{"ts": "2026-12-07T18:41:18.417Z", "level": "info", "service": "tictactoe", "version": "0.3.0", "event": "game_finished", "game_id": "4f0c1a9b2d3e", "winner": "X", "moves": 7, "duration_ms": 18250}
 ```
 
 - `ts` - время в UTC с миллисекундами.
