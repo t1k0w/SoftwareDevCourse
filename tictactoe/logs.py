@@ -2,7 +2,7 @@
 
 Пример строки:
 {"ts": "2026-12-07T18:41:18.417Z", "level": "info", "service": "tictactoe",
- "version": "0.3.0", "event": "game_finished", "game_id": "4f0c1a9b2d3e",
+ "version": "0.4.0", "event": "game_finished", "game_id": "4f0c1a9b2d3e",
  "winner": "X", "moves": 7, "duration_ms": 18250}
 
 Поля стабильные, поэтому лог можно фильтровать и считать программой,
