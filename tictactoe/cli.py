@@ -1,14 +1,22 @@
+import argparse
 import logging
+import sqlite3
+import sys
 import time
 import uuid
+from collections import namedtuple
 
 from .board import O, X
 from .bot import best_move, random_move
 from .config import load_settings
 from .game import Game
 from .logs import LOGGER_NAME, log_event, setup_logging
+from .migrate import MigrationError, backup_name, migrate
+from .storage import connect, recent_games, save_game, stats
 
 log = logging.getLogger(LOGGER_NAME)
+
+GameResult = namedtuple("GameResult", "game_id mode winner moves duration_ms")
 
 
 def mode_name(vs_bot, easy):
@@ -35,9 +43,10 @@ def ask_move(game):
 def play(vs_bot=True, human=X, easy=False):
     game = Game()
     game_id = uuid.uuid4().hex[:12]
+    mode = mode_name(vs_bot, easy)
     started = time.monotonic()
     log_event(log, logging.INFO, "game_started", game_id=game_id,
-              mode=mode_name(vs_bot, easy), human=human if vs_bot else None)
+              mode=mode, human=human if vs_bot else None)
     while not game.over:
         print(game.board)
         print()
@@ -62,17 +71,58 @@ def play(vs_bot=True, human=X, easy=False):
         print(f"Победили {name}!")
     else:
         print("Ничья!")
+    result = GameResult(game_id, mode, game.winner, game.moves,
+                        int((time.monotonic() - started) * 1000))
     log_event(log, logging.INFO, "game_finished", game_id=game_id,
-              winner=game.winner or "draw", moves=game.moves,
-              duration_ms=int((time.monotonic() - started) * 1000))
-    return game.winner
+              winner=result.winner or "draw", moves=result.moves,
+              duration_ms=result.duration_ms)
+    return result
 
 
-def main():
-    settings = load_settings()
-    setup_logging(settings)
-    log_event(log, logging.INFO, "app_started", **settings.describe())
+def save_result(conn, result):
+    """Сохраняет результат партии в базу."""
+    try:
+        save_game(conn, result.mode, result.winner, result.moves)
+    except sqlite3.Error as error:
+        # Операция не удалась, но играть дальше можно: это ERROR, а не CRITICAL
+        log_event(log, logging.ERROR, "game_save_failed", game_id=result.game_id,
+                  error=str(error))
+        print(f"Не удалось сохранить результат: {error}")
+        return
+    log_event(log, logging.DEBUG, "game_saved", game_id=result.game_id)
 
+
+def open_database(settings):
+    """Открывает базу и применяет новые миграции. При ошибке выходит с кодом 1."""
+    try:
+        conn = connect(settings.db_path)
+        migrate(conn, backup_to=backup_name(settings.db_path))
+    except (sqlite3.Error, MigrationError) as error:
+        log_event(log, logging.CRITICAL, "database_unavailable",
+                  db_path=settings.db_path, error=str(error))
+        print(f"Не удалось открыть базу {settings.db_path}: {error}", file=sys.stderr)
+        raise SystemExit(1) from None
+    return conn
+
+
+def show_stats(conn):
+    totals = stats(conn)
+    total = sum(totals.values())
+    if not total:
+        print("Сыгранных партий пока нет.")
+        return
+    print(f"Всего партий: {total}")
+    print(f"  победы X: {totals['X']}")
+    print(f"  победы O: {totals['O']}")
+    print(f"  ничьи:    {totals['draw']}")
+    print("Последние партии:")
+    for played_at, mode, winner, moves in recent_games(conn):
+        outcome = f"победа {winner}" if winner else "ничья"
+        print(f"  {played_at}  {mode:<8}  {outcome:<9}  ходов: {moves}")
+
+
+def session(conn):
+    """Серия партий с выбранными настройками, пока игрок не откажется."""
     answer = input("Играть против компьютера? [Y/n] ").strip().lower()
     vs_bot = answer != "n"
     easy = vs_bot and input("Лёгкий уровень? [y/N] ").strip().lower() == "y"
@@ -82,7 +132,9 @@ def main():
     score = {X: 0, O: 0, None: 0}
     try:
         while True:
-            score[play(vs_bot=vs_bot, human=human, easy=easy)] += 1
+            result = play(vs_bot=vs_bot, human=human, easy=easy)
+            save_result(conn, result)
+            score[result.winner] += 1
             print(f"Счёт: X {score[X]} - O {score[O]}, ничьих {score[None]}")
             if input("Ещё партию? [Y/n] ").strip().lower() == "n":
                 break
@@ -95,6 +147,25 @@ def main():
     finally:
         log_event(log, logging.INFO, "app_stopped",
                   x_wins=score[X], o_wins=score[O], draws=score[None])
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="tictactoe", description="Крестики-нолики в консоли.")
+    parser.add_argument("--stats", action="store_true",
+                        help="показать статистику сыгранных партий и выйти")
+    args = parser.parse_args(argv)
+
+    settings = load_settings()
+    setup_logging(settings)
+    log_event(log, logging.INFO, "app_started", **settings.describe())
+    conn = open_database(settings)
+    try:
+        if args.stats:
+            show_stats(conn)
+        else:
+            session(conn)
+    finally:
+        conn.close()
 
 
 if __name__ == "__main__":

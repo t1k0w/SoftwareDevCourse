@@ -16,6 +16,10 @@ tictactoe = "tictactoe.cli:main"
 [tool.setuptools]
 packages = ["tictactoe"]
 
+# SQL-файлы миграций должны попасть в собранный пакет
+[tool.setuptools.package-data]
+tictactoe = ["migrations/*.sql"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]

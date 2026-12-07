@@ -10,3 +10,5 @@ venv/
 .env
 *.log
 *.log.[0-9]*
+*.db
+*.db.bak-*
