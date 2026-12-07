@@ -8,6 +8,7 @@
 """
 
 import os
+import sys
 from dataclasses import dataclass
 
 LOG_LEVELS = ("DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL")
@@ -19,6 +20,7 @@ class ConfigError(ValueError):
 
 @dataclass(frozen=True)
 class Settings:
+    db_path: str = "tictactoe.db"
     log_level: str = "INFO"
     log_file: str = "tictactoe.log"
     log_max_kb: int = 1024
@@ -33,6 +35,7 @@ class Settings:
         env = os.environ if env is None else env
         errors = []
         values = {
+            "db_path": _file_path(env, "TICTACTOE_DB", cls.db_path, errors),
             "log_level": _choice(env, "TICTACTOE_LOG_LEVEL", cls.log_level, LOG_LEVELS, errors),
             "log_file": _file_path(env, "TICTACTOE_LOG_FILE", cls.log_file, errors),
             "log_max_kb": _int(env, "TICTACTOE_LOG_MAX_KB", cls.log_max_kb, 1, 100_000, errors),
@@ -49,9 +52,19 @@ class Settings:
         в этот словарь их добавлять нельзя.
         """
         return {
+            "db_path": self.db_path,
             "log_level": self.log_level,
             "log_file": self.log_file,
         }
+
+
+def load_settings():
+    """Настройки из окружения. При ошибке выходит с кодом 2 и понятным текстом."""
+    try:
+        return Settings.from_env()
+    except ConfigError as error:
+        print(f"Ошибка конфигурации:\n{error}", file=sys.stderr)
+        raise SystemExit(2) from None
 
 
 def _raw(env, name):

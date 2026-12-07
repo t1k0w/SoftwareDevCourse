@@ -1,11 +1,10 @@
 import logging
-import sys
 import time
 import uuid
 
 from .board import O, X
 from .bot import best_move, random_move
-from .config import ConfigError, Settings
+from .config import load_settings
 from .game import Game
 from .logs import LOGGER_NAME, log_event, setup_logging
 
@@ -67,15 +66,6 @@ def play(vs_bot=True, human=X, easy=False):
               winner=game.winner or "draw", moves=game.moves,
               duration_ms=int((time.monotonic() - started) * 1000))
     return game.winner
-
-
-def load_settings():
-    """Настройки из окружения. При ошибке выходим с кодом 2 и понятным текстом."""
-    try:
-        return Settings.from_env()
-    except ConfigError as error:
-        print(f"Ошибка конфигурации:\n{error}", file=sys.stderr)
-        raise SystemExit(2) from None
 
 
 def main():

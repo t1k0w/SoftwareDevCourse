@@ -12,11 +12,13 @@ def test_defaults_when_env_is_empty():
 def test_values_from_env(tmp_path):
     log_file = tmp_path / "game.log"
     settings = Settings.from_env({
+        "TICTACTOE_DB": str(tmp_path / "games.db"),
         "TICTACTOE_LOG_LEVEL": "debug",
         "TICTACTOE_LOG_FILE": str(log_file),
         "TICTACTOE_LOG_MAX_KB": "64",
         "TICTACTOE_LOG_BACKUPS": "0",
     })
+    assert settings.db_path == str(tmp_path / "games.db")
     assert settings.log_level == "DEBUG"
     assert settings.log_file == str(log_file)
     assert settings.log_max_kb == 64
@@ -38,9 +40,10 @@ def test_bad_log_size(value):
         Settings.from_env({"TICTACTOE_LOG_MAX_KB": value})
 
 
-def test_log_file_in_missing_folder(tmp_path):
-    with pytest.raises(ConfigError, match="TICTACTOE_LOG_FILE"):
-        Settings.from_env({"TICTACTOE_LOG_FILE": str(tmp_path / "nope" / "game.log")})
+@pytest.mark.parametrize("name", ["TICTACTOE_LOG_FILE", "TICTACTOE_DB"])
+def test_file_in_missing_folder(tmp_path, name):
+    with pytest.raises(ConfigError, match=name):
+        Settings.from_env({name: str(tmp_path / "nope" / "file")})
 
 
 def test_all_errors_reported_together():
