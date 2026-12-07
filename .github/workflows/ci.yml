@@ -1,5 +1,6 @@
 # Проверки для каждого pull request и каждого push в main.
-# Порядок от дешёвого к дорогому: линтер -> тесты -> сборка пакета.
+# Порядок от дешёвого к дорогому: линтер -> тесты -> сборка пакета ->
+# миграции на пустой базе с установленным пакетом.
 # Если шаг падает (код возврата не 0), следующие не запускаются.
 name: CI
 
@@ -63,9 +64,45 @@ jobs:
       - name: Checksums
         run: |
           cd dist
-          sha256sum * | tee SHA256SUMS
+          sha256sum *.whl *.tar.gz > SHA256SUMS
+          cat SHA256SUMS
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dist
           path: dist/
           if-no-files-found: error
+
+  migrations:
+    name: Migrations on empty database
+    needs: build
+    runs-on: ubuntu-latest
+    # Кода из репозитория здесь нет: ставим тот же пакет, который собрал build.
+    # Так проверяется сам артефакт, в том числе что SQL-файлы в него попали.
+    steps:
+      - name: Settings for the run
+        run: |
+          echo "TICTACTOE_DB=$RUNNER_TEMP/ci.db" >> "$GITHUB_ENV"
+          echo "TICTACTOE_LOG_FILE=$RUNNER_TEMP/ci.log" >> "$GITHUB_ENV"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist
+      - name: Verify checksums and install package
+        run: |
+          (cd dist && sha256sum -c SHA256SUMS)
+          python -m pip install dist/*.whl
+      - name: Apply all migrations to an empty database
+        run: |
+          python -m tictactoe.migrate
+          python -m tictactoe.migrate --status
+          python -m tictactoe.migrate --check
+      - name: Second run changes nothing
+        run: python -m tictactoe.migrate | grep "новых миграций нет"
+      - name: Game reads the migrated database
+        run: tictactoe --stats
+      - name: Show log
+        if: always()
+        run: cat "$TICTACTOE_LOG_FILE"
