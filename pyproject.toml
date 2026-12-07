@@ -8,7 +8,7 @@ version = "0.2.0"
 description = "Консольные крестики-нолики"
 readme = "README.md"
 keywords = ["game", "tic-tac-toe", "console"]
-requires-python = ">=3.8"
+requires-python = ">=3.10"
 
 [project.scripts]
 tictactoe = "tictactoe.cli:main"
@@ -19,3 +19,11 @@ packages = ["tictactoe"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint.per-file-ignores]
+# O - это константа для ноликов, а не переменная, переименовывать её ради линтера не нужно
+"tictactoe/board.py" = ["E741"]
