@@ -7,3 +7,6 @@ dist/
 venv/
 .venv/
 .ruff_cache/
+.env
+*.log
+*.log.[0-9]*

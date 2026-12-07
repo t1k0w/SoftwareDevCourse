@@ -1,6 +1,10 @@
 # Основные команды проекта: make <цель>. Список целей: make help
 PYTHON ?= python3
 
+# Настройки из .env (если файл есть) передаются программе как переменные окружения
+-include .env
+export
+
 .PHONY: help install run test lint check build clean
 
 help:
