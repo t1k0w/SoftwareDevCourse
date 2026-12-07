@@ -1,8 +1,12 @@
+import json
 import sqlite3
 
 import pytest
 
+from tictactoe import __version__
 from tictactoe import migrate as m
+from tictactoe.config import Settings
+from tictactoe.logs import setup_logging
 from tictactoe.storage import connect
 
 
@@ -114,3 +118,15 @@ def test_unknown_applied_migration_is_tolerated(conn, folder):
     (folder / "002_add_note.sql").unlink()
     # база новее программы: ничего не делаем, но и не падаем
     assert m.migrate(conn, folder) == []
+
+
+def test_log_keeps_program_version(conn, folder, tmp_path):
+    path = tmp_path / "migrate.log"
+    logger = setup_logging(Settings(log_file=str(path)))
+    m.migrate(conn, folder)
+    for handler in logger.handlers:
+        handler.close()
+    logger.handlers = []
+    applied = [json.loads(line) for line in path.read_text().splitlines()]
+    assert [e["migration"] for e in applied] == ["001_create_t", "002_add_note"]
+    assert all(e["version"] == __version__ for e in applied)

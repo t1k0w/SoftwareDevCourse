@@ -113,7 +113,7 @@ def migrate(conn, folder=MIGRATIONS_DIR, backup_to=None):
     if unknown:
         # База новее программы: например, программу откатили на прошлую
         # версию. Миграции совместимы назад, поэтому работаем дальше.
-        log_event(log, logging.WARNING, "unknown_migrations", versions=sorted(unknown))
+        log_event(log, logging.WARNING, "unknown_migrations", migrations=sorted(unknown))
 
     todo = [(version, path) for version, path in known if version not in applied]
     if todo and applied and backup_to:
@@ -133,10 +133,11 @@ def migrate(conn, folder=MIGRATIONS_DIR, backup_to=None):
             )
         except sqlite3.Error as error:
             conn.execute("ROLLBACK")
-            log_event(log, logging.ERROR, "migration_failed", version=version, error=str(error))
+            log_event(log, logging.ERROR, "migration_failed", migration=version,
+                      error=str(error))
             raise MigrationError(f"миграция {version} не применилась: {error}") from error
         conn.execute("COMMIT")
-        log_event(log, logging.INFO, "migration_applied", version=version)
+        log_event(log, logging.INFO, "migration_applied", migration=version)
         done.append(version)
     return done
 
