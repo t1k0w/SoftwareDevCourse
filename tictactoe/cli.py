@@ -12,7 +12,7 @@ from .config import load_settings
 from .game import Game
 from .logs import LOGGER_NAME, log_event, setup_logging
 from .migrate import MigrationError, backup_name, migrate
-from .storage import connect, recent_games, save_game, stats
+from .storage import average_duration_ms, connect, recent_games, save_game, stats
 
 log = logging.getLogger(LOGGER_NAME)
 
@@ -82,7 +82,7 @@ def play(vs_bot=True, human=X, easy=False):
 def save_result(conn, result):
     """Сохраняет результат партии в базу."""
     try:
-        save_game(conn, result.mode, result.winner, result.moves)
+        save_game(conn, result.mode, result.winner, result.moves, result.duration_ms)
     except sqlite3.Error as error:
         # Операция не удалась, но играть дальше можно: это ERROR, а не CRITICAL
         log_event(log, logging.ERROR, "game_save_failed", game_id=result.game_id,
@@ -105,6 +105,11 @@ def open_database(settings):
     return conn
 
 
+def format_duration(ms):
+    """12345 -> '12.3 с'. None - длительность не записана (старые партии)."""
+    return "-" if ms is None else f"{ms / 1000:.1f} с"
+
+
 def show_stats(conn):
     totals = stats(conn)
     total = sum(totals.values())
@@ -115,10 +120,14 @@ def show_stats(conn):
     print(f"  победы X: {totals['X']}")
     print(f"  победы O: {totals['O']}")
     print(f"  ничьи:    {totals['draw']}")
+    average = average_duration_ms(conn)
+    if average is not None:
+        print(f"Средняя длительность партии: {format_duration(average)}")
     print("Последние партии:")
-    for played_at, mode, winner, moves in recent_games(conn):
+    for played_at, mode, winner, moves, duration_ms in recent_games(conn):
         outcome = f"победа {winner}" if winner else "ничья"
-        print(f"  {played_at}  {mode:<8}  {outcome:<9}  ходов: {moves}")
+        print(f"  {played_at}  {mode:<8}  {outcome:<9}  ходов: {moves}  "
+              f"время: {format_duration(duration_ms)}")
 
 
 def session(conn):
