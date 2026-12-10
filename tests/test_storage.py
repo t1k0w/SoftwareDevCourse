@@ -1,7 +1,7 @@
 import pytest
 
 from tictactoe.migrate import migrate
-from tictactoe.storage import connect, recent_games, save_game, stats
+from tictactoe.storage import average_duration_ms, connect, recent_games, save_game, stats
 
 
 @pytest.fixture
@@ -26,11 +26,11 @@ def test_stats_count_wins_and_draws(conn):
 
 
 def test_recent_games_newest_first(conn):
-    save_game(conn, "pvp", "X", 5, played_at="2026-12-07T10:00:00+00:00")
-    save_game(conn, "bot_easy", None, 9, played_at="2026-12-07T11:00:00+00:00")
+    save_game(conn, "pvp", "X", 5, 15000, played_at="2026-12-07T10:00:00+00:00")
+    save_game(conn, "bot_easy", None, 9, 30000, played_at="2026-12-07T11:00:00+00:00")
     assert recent_games(conn) == [
-        ("2026-12-07T11:00:00+00:00", "bot_easy", None, 9),
-        ("2026-12-07T10:00:00+00:00", "pvp", "X", 5),
+        ("2026-12-07T11:00:00+00:00", "bot_easy", None, 9, 30000),
+        ("2026-12-07T10:00:00+00:00", "pvp", "X", 5, 15000),
     ]
 
 
@@ -38,3 +38,16 @@ def test_recent_games_limit(conn):
     for _ in range(5):
         save_game(conn, "pvp", "X", 5)
     assert len(recent_games(conn, limit=3)) == 3
+
+
+def test_average_duration(conn):
+    assert average_duration_ms(conn) is None
+    save_game(conn, "pvp", "X", 5, 1000)
+    save_game(conn, "pvp", "O", 6, 2001)
+    assert average_duration_ms(conn) == 1500
+
+
+def test_games_without_duration_are_skipped_in_average(conn):
+    save_game(conn, "pvp", "X", 5)
+    save_game(conn, "pvp", "X", 5, 4000)
+    assert average_duration_ms(conn) == 4000

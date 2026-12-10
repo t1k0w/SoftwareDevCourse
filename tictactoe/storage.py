@@ -21,11 +21,11 @@ def utc_now():
 # Колонки во всех запросах перечислены явно, без SELECT *. Если в таблицу
 # добавят новые колонки, эти запросы продолжат работать как раньше.
 
-def save_game(conn, mode, winner, moves, played_at=None):
+def save_game(conn, mode, winner, moves, duration_ms=None, played_at=None):
     """Сохраняет законченную партию. winner - X, O или None при ничьей."""
     conn.execute(
-        "INSERT INTO games (played_at, mode, winner, moves) VALUES (?, ?, ?, ?)",
-        (played_at or utc_now(), mode, winner, moves),
+        "INSERT INTO games (played_at, mode, winner, moves, duration_ms) VALUES (?, ?, ?, ?, ?)",
+        (played_at or utc_now(), mode, winner, moves, duration_ms),
     )
 
 
@@ -40,9 +40,19 @@ def stats(conn):
     return totals
 
 
+def average_duration_ms(conn):
+    """Средняя длительность партии или None, если её не у кого посчитать.
+
+    AVG пропускает NULL, поэтому партии, сохранённые до миграции 002,
+    на результат не влияют.
+    """
+    (value,) = conn.execute("SELECT AVG(duration_ms) FROM games").fetchone()
+    return None if value is None else round(value)
+
+
 def recent_games(conn, limit=10):
-    """Последние партии, новые сначала: (played_at, mode, winner, moves)."""
+    """Последние партии, новые сначала: (played_at, mode, winner, moves, duration_ms)."""
     return conn.execute(
-        "SELECT played_at, mode, winner, moves FROM games ORDER BY id DESC LIMIT ?",
+        "SELECT played_at, mode, winner, moves, duration_ms FROM games ORDER BY id DESC LIMIT ?",
         (limit,),
     ).fetchall()
